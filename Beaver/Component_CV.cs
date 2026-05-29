@@ -15,9 +15,10 @@ using Rhino.Display;
 using Rhino.Geometry;
 using OpenCvSharp;
 using System.Threading;
+#if HAS_FIREFLY
 using Firefly_Bridge;
+#endif
 using System.Drawing.Imaging;
-using System.Device;
 
 using Grasshopper.GUI;
 
@@ -1013,6 +1014,7 @@ namespace SeastarGrasshopper
         }
     }
 
+#if HAS_FIREFLY
     public class ToFireFly : GH_Component
     {
         public ToFireFly()
@@ -1047,6 +1049,7 @@ namespace SeastarGrasshopper
             get { return new Guid("cade43ad-44af-459b-98b4-19a9132bf2b8"); }
         }
     }
+#endif
 
     public class SSCamSetting
     {
@@ -1632,6 +1635,7 @@ namespace SeastarGrasshopper
         {
             return new Rhino.Geometry.Point3d(_cvPt.X, _cvPt.Y, 0);
         }
+#if HAS_FIREFLY
         public static Firefly_Bitmap MatToFireFly(Mat _matIn)
         {
             Mat _mat = _matIn.Clone();
@@ -1657,6 +1661,7 @@ namespace SeastarGrasshopper
 
             return ff;
         }
+#endif
         public static Mat GrayMat(Mat matOut)
         {
             Mat gray;

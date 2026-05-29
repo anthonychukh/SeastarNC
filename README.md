@@ -11,7 +11,7 @@ A protoype was created by modifying an Anycubic Linear Plus Delta printer with a
 <img src = "Beaver/Resources/photo/AT0A3840.jpg" height = 800>
   
 **Installation:**  
- * Download Seastar.gha and required .dll <a href="Beaver/bin/Seastar.rar" Download>here</a>.
+ * Download Seastar.gha and required .dll <a href="dist/Seastar.rar" Download>here</a>.
  * Open Grasshopper and go to File/Special Folder/Library.
  * Unzipped file and place the .gha and .dll into the Library folder.
  * Make sure all files are unblocked(Left click -> properties -> Uncheck "block")  

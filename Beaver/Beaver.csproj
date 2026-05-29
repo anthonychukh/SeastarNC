@@ -1,255 +1,69 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.30703</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{5325F8AB-2276-4A9B-968C-0B983F18277C}</ProjectGuid>
+    <TargetFrameworks>net48;net7.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
     <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Seastar</RootNamespace>
     <AssemblyName>Seastar</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-    <TargetFrameworkProfile />
+    <TargetExt>.gha</TargetExt>
+    <NoWarn>NU1701;NU1702</NoWarn>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <FallbackCulture>en-US</FallbackCulture>
+    <NoWin32Manifest>true</NoWin32Manifest>
+    <ProjectGuid>{5325F8AB-2276-4A9B-968C-0B983F18277C}</ProjectGuid>
+    <LangVersion>latest</LangVersion>
+    <Configurations>Debug;Release</Configurations>
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <CodeAnalysisIgnoreBuiltInRules>false</CodeAnalysisIgnoreBuiltInRules>
+
+  <PropertyGroup Condition="Exists('$(AppData)\Grasshopper\Libraries\Firefly.Bridge.dll')">
+    <DefineConstants>$(DefineConstants);HAS_FIREFLY</DefineConstants>
   </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
+
   <ItemGroup>
+    <PackageReference Include="RhinoCommon" Version="8.*" IncludeAssets="compile;build" PrivateAssets="all" />
+    <PackageReference Include="Grasshopper" Version="8.*" IncludeAssets="compile;build" PrivateAssets="all" />
+    <PackageReference Include="Eto.Forms" Version="2.7.5" />
+    <PackageReference Include="Melanchall.DryWetMidi" Version="4.0.0" />
+    <PackageReference Include="OpenCvSharp4" Version="4.8.0.20230708" />
+    <PackageReference Include="System.Resources.Extensions" Version="8.*" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net7.0-windows'">
+    <PackageReference Include="System.IO.Ports" Version="8.*" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(AppData)\Grasshopper\Libraries\Firefly.Bridge.dll')">
     <Reference Include="Firefly.Bridge">
-      <HintPath>..\..\..\AppData\Roaming\Grasshopper\Libraries\Firefly.Bridge.dll</HintPath>
-    </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Device" />
-    <Reference Include="System.Numerics" />
-    <Reference Include="System.Security" />
-    <Reference Include="System.Web" />
-    <Reference Include="System.Xml" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="RhinoCommon">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>C:\Program Files\Rhino 6\System\rhinocommon.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Grasshopper">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>C:\Program Files\Rhino 6\Plug-ins\Grasshopper\Grasshopper.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="GH_IO">
-      <SpecificVersion>False</SpecificVersion>
-      <HintPath>C:\Program Files\Rhino 6\Plug-ins\Grasshopper\GH_IO.dll</HintPath>
+      <HintPath>$(AppData)\Grasshopper\Libraries\Firefly.Bridge.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Beaver.cs" />
-    <Compile Include="Component_Control.cs" />
-    <Compile Include="Component_midi.cs" />
-    <Compile Include="Component_Sim.cs" />
-    <Compile Include="Component_CV.cs" />
-    <Compile Include="Component_Config.cs" />
-    <Compile Include="BeaverInfo.cs" />
-    <Compile Include="Component_File.cs" />
-    <Compile Include="Component_Path.cs" />
-    <Compile Include="Component_Control2.cs" />
-    <Compile Include="Component_Machine.cs" />
-    <Compile Include="DropShadow.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="RoundedRectangle.cs" />
-    <Compile Include="SimForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="SimForm.Designer.cs">
-      <DependentUpon>SimForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Properties\Resources.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>Resources.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <EmbeddedResource Include="SimForm.resx">
-      <DependentUpon>SimForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
+    <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
       <SubType>Designer</SubType>
     </EmbeddedResource>
+    <EmbeddedResource Update="SimForm.resx">
+      <DependentUpon>SimForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Update="SimForm.Designer.cs">
+      <DependentUpon>SimForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="DropShadow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Update="SimForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="app.config" />
-    <None Include="Resources\1f0cf.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <WCFMetadata Include="Connected Services\" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\configExtruder.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\simSim.png" />
-    <None Include="Resources\simPreview.png" />
-    <None Include="Resources\pathTranslte.png" />
-    <None Include="Resources\pathPinIO.png" />
-    <None Include="Resources\pathMill.png" />
-    <None Include="Resources\pathM.png" />
-    <None Include="Resources\pathJoin.png" />
-    <None Include="Resources\pathInsert.png" />
-    <None Include="Resources\pathGcode.png" />
-    <None Include="Resources\fileSave.png" />
-    <None Include="Resources\fileOpen.png" />
-    <None Include="Resources\fileDate.png" />
-    <None Include="Resources\createSPM.png" />
-    <None Include="Resources\createMill.png" />
-    <None Include="Resources\createMach.png" />
-    <None Include="Resources\createExtruder.png" />
-    <None Include="Resources\cntQueue.png" />
-    <None Include="Resources\cntLog.png" />
-    <None Include="Resources\cntConnect.png" />
-    <None Include="Resources\cfgSave%402x.png" />
-    <None Include="Resources\cfgSave.png" />
-    <None Include="Resources\cfgOpen%402x.png" />
-    <None Include="Resources\cfgOpen.png" />
-    <None Include="Resources\cfgMill%402x.png" />
-    <None Include="Resources\cfgMill.png" />
-    <None Include="Resources\cfgMac%402x.png" />
-    <None Include="Resources\cfgMac.png" />
-    <None Include="Resources\cfgFila%402x.png" />
-    <None Include="Resources\cfgFila.png" />
-    <None Include="Resources\cfgExtruder%402x.png" />
-    <None Include="Resources\Asset 4.png" />
-    <None Include="Resources\configExtruder2.bmp" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Artboard 1 copyaxon%4024.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Seastar_24.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathAction.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathDecompose.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathJoin2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathExtru.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\planeZXZ.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cfgGet.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathPinIO2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\pathServo.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\planeZXZ2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\createSPM2.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\planeLocal.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvEdge.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvMSER.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvCamera.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvBlur.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvToFire.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvFace.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvMorph.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvColSpace.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvColTrans.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\cvDeCam.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\button%402x.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Eto.Forms">
-      <Version>2.7.5</Version>
-    </PackageReference>
-    <PackageReference Include="Melanchall.DryWetMidi">
-      <Version>4.0.0</Version>
-    </PackageReference>
-    <PackageReference Include="OpenCvSharp4">
-      <Version>4.8.0.20230708</Version>
-    </PackageReference>
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
-  <PropertyGroup>
-    <PostBuildEvent>Copy "$(TargetPath)" "$(TargetDir)Seastar.gha"
-Erase "$(TargetPath)"</PostBuildEvent>
-  </PropertyGroup>
-  <PropertyGroup>
-    <FallbackCulture>en-US</FallbackCulture>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <StartProgram>C:\Program Files\Rhino 6\System\Rhino.exe</StartProgram>
-    <StartArguments>
-    </StartArguments>
-    <StartAction>Program</StartAction>
-  </PropertyGroup>
+
 </Project>
