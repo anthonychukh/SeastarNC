@@ -1476,7 +1476,7 @@ namespace SeastarGrasshopper
 
                 if (camSetting[i].contrast != 0)
                 {
-                    matOut += camSetting[i].contrast;
+                    matOut += new Scalar(camSetting[i].contrast);
                     msg += "Contrast transformation applied\n";
                 }
 

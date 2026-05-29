@@ -24,9 +24,10 @@
   <ItemGroup>
     <PackageReference Include="RhinoCommon" Version="8.*" IncludeAssets="compile;build" PrivateAssets="all" />
     <PackageReference Include="Grasshopper" Version="8.*" IncludeAssets="compile;build" PrivateAssets="all" />
-    <PackageReference Include="Eto.Forms" Version="2.7.5" />
-    <PackageReference Include="Melanchall.DryWetMidi" Version="4.0.0" />
-    <PackageReference Include="OpenCvSharp4" Version="4.8.0.20230708" />
+    <PackageReference Include="Eto.Forms" Version="2.11.0" />
+    <PackageReference Include="Melanchall.DryWetMidi" Version="8.0.3" />
+    <PackageReference Include="OpenCvSharp4" Version="4.11.0.20250507" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.11.0.20250507" />
     <PackageReference Include="System.Resources.Extensions" Version="8.*" />
   </ItemGroup>
 
