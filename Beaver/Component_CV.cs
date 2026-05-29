@@ -19,7 +19,6 @@ using Firefly_Bridge;
 using System.Drawing.Imaging;
 using System.Device;
 
-using WIA;
 using Grasshopper.GUI;
 
 namespace SeastarGrasshopper
@@ -1706,19 +1705,9 @@ namespace SeastarGrasshopper
         }
         public static List<string> CameraNames()
         {
-            List<string> str = new List<string>();
-            
-            
-            var deviceManager1 = new DeviceManager();
-            for (int i = 1; (i <= deviceManager1.DeviceInfos.Count); i++)
-            {
-                if (deviceManager1.DeviceInfos[i].Type == WiaDeviceType.CameraDeviceType || deviceManager1.DeviceInfos[i].Type == WiaDeviceType.VideoDeviceType)
-                {
-                    //Debug.WriteLine(deviceManager1.DeviceInfos[i].Properties.ToString());
-                    str.Add( i.ToString());
-                }
-            }
-            return str;
+            // WIA-backed device enumeration was removed. OpenCvSharp's VideoCapture
+            // does not enumerate devices; callers should probe indices 0, 1, 2, ...
+            return new List<string>();
         }
     }
 

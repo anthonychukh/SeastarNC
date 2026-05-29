@@ -41,40 +41,6 @@ using static System.Math;
 
 namespace Seastar
 {
-    //public class Empty : GH_Component
-    //{
-    //    public Empty()
-    //      : base("Insert Paths", "PathInsert",
-    //          "Insert Path and command at specific index",
-    //          "Seastar", "Path")
-    //    {
-    //    }
-
-    //    protected override void RegisterInputParams(GH_Component.GH_InputParamManager pManager)
-    //    {
-
-    //    }
-
-    //    protected override void RegisterOutputParams(GH_Component.GH_OutputParamManager pManager)
-    //    {
-
-    //    }
-
-    //    protected override void SolveInstance(IGH_DataAccess DA)
-    //    {
-
-    //    }
-
-    //    protected override System.Drawing.Bitmap Icon => Resources.joker;
-
-    //    public override Guid ComponentGuid
-    //    {
-    //        get { return new Guid("b51535a9-ef20-4670-9e98-22b7c8d9daaf"); }
-    //    }
-    //}
-
-
-
     public enum ToolType
     {
         extruder,
@@ -2999,9 +2965,8 @@ namespace Seastar
         }
 
         /// <summary>
-        /// Internally convert beaver path to string. Then use ToString to print out lines
+        /// Internally convert Path to string. Then use ToString to print out lines.
         /// </summary>
-        /// <param name="_msg"></param>
         public void UpdateLines(bool _ignoreOS, out string _msg)
         {
             _msg = "";
@@ -3420,12 +3385,6 @@ namespace Seastar
     }
 
 
-
-    public class Connect
-    {
-
-
-    }
 
     public enum Info
     {
