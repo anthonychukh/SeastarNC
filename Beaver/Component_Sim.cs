@@ -375,9 +375,9 @@ namespace SeastarGrasshopper
 
             if (start)
             {
-                Form e = new Seastar.SimForm();
+                Seastar.JogPanel.ShowSingleton();
 #if DEBUG
-                this.AddRuntimeMessage(GH_RuntimeMessageLevel.Remark, "form opening");
+                this.AddRuntimeMessage(GH_RuntimeMessageLevel.Remark, "jog panel opening");
 #endif
             }
 
@@ -390,21 +390,18 @@ namespace SeastarGrasshopper
         public Point3d lastPos;
         public Point3d lastCoor;
         public Point3d nextCoor;
-        Seastar.SimForm frm;
         public static Thread thr;
         public static bool run = true;
 
 
-        //double click to open form start...................................................................................
+        //double click to open jog panel
         private void UpdateSetData(GH_Document gh)
         {
             ExpireSolution(false);
         }
         public void DisplayForm()
         {
-            frm = new Seastar.SimForm();
-            Grasshopper.GUI.GH_WindowsFormUtil.CenterFormOnCursor(frm, true);
-            frm.Show(Grasshopper.Instances.DocumentEditor);
+            Seastar.JogPanel.ShowSingleton();
         }
 
         public override void CreateAttributes()

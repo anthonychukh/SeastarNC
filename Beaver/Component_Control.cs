@@ -110,12 +110,12 @@ namespace SerialComponentLibrary
         protected override void AppendAdditionalComponentMenuItems(ToolStripDropDown menu)
         {
             base.AppendAdditionalComponentMenuItems(menu);
-            var dd1 = Menu_AppendItem(menu, "include start code", (sender,e) => includeInitCode = !includeInitCode, true, includeInitCode);
-            dd1.ToolTipText += "If true, initiation code will be sent when machine is first connected.";
-            //dd1.Click += (sender, e) => this.ExpireSolution(true);
-            //var dd2 = Menu_AppendItem(menu, "Initiation code");
-            //Menu_AppendTextItem(dd2.DropDown, initCode, null, (sender, text) => initCode = text, true);
-            //dd2.DropDownItems[1].ToolTipText = "Initiation code to be sent.";
+            var dd1 = Menu_AppendItem(menu, "include start code", (sender, e) => includeInitCode = !includeInitCode, true, includeInitCode);
+            dd1.ToolTipText = "If true, initiation code will be sent when machine is first connected.";
+
+            Menu_AppendSeparator(menu);
+            var dd2 = Menu_AppendItem(menu, "Open Jog Panel...", (sender, e) => Seastar.JogPanel.ShowSingleton());
+            dd2.ToolTipText = "Opens the manual jog panel. Modeless; only one instance can exist.";
         }
 
         public override void AddedToDocument(GH_Document document)
