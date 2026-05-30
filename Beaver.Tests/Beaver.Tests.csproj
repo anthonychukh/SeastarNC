@@ -38,6 +38,8 @@
     <Compile Include="..\Beaver\Model\IMachineConfigSource.cs" Link="Imported\IMachineConfigSource.cs" />
     <Compile Include="..\Beaver\Model\MarlinRepetierProtocol.cs" Link="Imported\MarlinRepetierProtocol.cs" />
     <Compile Include="..\Beaver\Model\PrinterCapabilities.cs" Link="Imported\PrinterCapabilities.cs" />
+    <Compile Include="..\Beaver\Model\KlipperConfigSource.cs" Link="Imported\KlipperConfigSource.cs" />
+    <Compile Include="..\Beaver\Model\OrcaConfigSource.cs" Link="Imported\OrcaConfigSource.cs" />
     <Compile Include="..\Beaver\Model\Spm.cs" Link="Imported\Spm.cs" />
     <Compile Include="..\Beaver\Model\SphericalAxes.cs" Link="Imported\SphericalAxes.cs" />
     <Compile Include="..\Beaver\Model\RotationAxes.cs" Link="Imported\RotationAxes.cs" />
