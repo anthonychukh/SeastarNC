@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO.Ports;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using Seastar;
 using Grasshopper.Kernel;
@@ -30,7 +31,14 @@ namespace SerialComponentLibrary
         public static Queue<string> logQueue = new Queue<string>();
         public static List<string> printerInfo = new List<string>();
         public static Queue<string> queue = new Queue<string>();
-        //public static Queue<string> recentSent = new Queue<string>();
+
+        // Ring buffer of recently-sent lines keyed by line number, for the
+        // resend protocol. Marlin's "Resend: <N>" asks the host to re-emit
+        // every line starting at N; we walk recentSent and look them up.
+        public static int RecentSentCapacity = 64;
+        public static readonly Queue<KeyValuePair<int, string>> recentSent =
+            new Queue<KeyValuePair<int, string>>();
+
         public static bool printerReady = false;
         public static int queueSize = 5;  //desire queue size in printer memory. Ready to send more when ok [N] = lastNsent - queueSize
         public string initCode =
@@ -46,12 +54,43 @@ namespace SerialComponentLibrary
             "G28;Home\n";
         public static string firmwareInfo = "";
 
+        // Regex parsers for inbound messages. Compiled once at class init for cheap reuse.
+        // OkRegex matches "ok" optionally followed by a line number (N<digits>).
+        // ResendRegex matches "Resend: <digits>" (case-insensitive).
+        private static readonly Regex OkRegex = new Regex(
+            @"\bok(?:\s+N?(\d+))?\b",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+        private static readonly Regex ResendRegex = new Regex(
+            @"\bresend\b[^\d]*(\d+)",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
         #endregion............................................................
 
-        public Connect() : base("Connect to printer", "Connect", 
-            "Connect to printer through Serial Port.", 
+        public Connect() : base("Connect to printer", "Connect",
+            "Connect to printer through Serial Port.",
             "Seastar", "05 | Connect")
         {
+            EnsureCleanupHook();
+        }
+
+        // Belt-and-suspenders: RemovedFromDocument closes the port when the
+        // user explicitly deletes the component, but a hard exit of Rhino with
+        // the component still on the canvas would otherwise leak the COM port.
+        // ProcessExit is fired once during normal shutdown.
+        private static bool _cleanupHooked;
+        private static readonly object _cleanupLock = new object();
+        private static void EnsureCleanupHook()
+        {
+            if (_cleanupHooked) return;
+            lock (_cleanupLock)
+            {
+                if (_cleanupHooked) return;
+                AppDomain.CurrentDomain.ProcessExit += (s, e) =>
+                {
+                    try { if (thisPort.IsOpen) thisPort.Close(); } catch { /* shutdown — swallow */ }
+                };
+                _cleanupHooked = true;
+            }
         }
 
         protected override void RegisterInputParams(GH_Component.GH_InputParamManager pManager)
@@ -227,45 +266,44 @@ namespace SerialComponentLibrary
                 if(logQueue.Count > 1E6) //Keep log size
                     logQueue.Dequeue();
 
-                #region find status from messga ereceived.............................
-                //find firmware info...................................
+                #region find status from message received
+
+                //find firmware info
                 if (inData.IndexOf("FIRMWARE", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     firmwareInfo = inData;
                 }
 
-                //find ok. check length??? && nn[i].Length > 3....................................
-                if (inData.IndexOf("ok", StringComparison.OrdinalIgnoreCase) >= 0)
+                // Parse "ok <N>" or just "ok". The previous implementation did
+                // inData.Remove(0, 3) which broke when "ok" appeared mid-line
+                // (e.g. "ok T:200 /200" or a timestamp prefix). Use a regex
+                // that anchors on the literal token instead.
+                var okMatch = OkRegex.Match(inData);
+                if (okMatch.Success)
                 {
-                    try
+                    if (okMatch.Groups[1].Success && int.TryParse(okMatch.Groups[1].Value, out int okN))
                     {
-                        string n = inData.Remove(0, 3); //TODO use set difference to remove ok text
-                        Debug.WriteLine("Connect::OK Number:" + n);
-                        ok = Convert.ToInt32(n);
+                        ok = okN;
                     }
-                    catch
+                    else
                     {
                         ok++;
                     }
+                    Debug.WriteLine("Connect::OK Number:" + ok);
                 }
 
-                //find resend....................................
-                if (inData.IndexOf("resend", StringComparison.OrdinalIgnoreCase) >= 0)
+                //find resend
+                var resendMatch = ResendRegex.Match(inData);
+                if (resendMatch.Success && int.TryParse(resendMatch.Groups[1].Value, out int resendN))
                 {
-                    string n = inData.Remove(0, 7);
-                    Debug.WriteLine("Connect::Resend Number:" + n);
-                    resend = Convert.ToInt32(n);
-                }
-                else
-                {
-                    //resend = null;
+                    Debug.WriteLine("Connect::Resend Number:" + resendN);
+                    resend = resendN;
                 }
 
-                //find busy....................................
-                if (!Connect.busy && inData.IndexOf("busy", StringComparison.OrdinalIgnoreCase) >= 0)
-                    Connect.busy = true;
-                if (Connect.busy && !(inData.IndexOf("busy", StringComparison.OrdinalIgnoreCase) >= 0))
-                    Connect.busy = false;
+                //find busy
+                bool busyNow = inData.IndexOf("busy", StringComparison.OrdinalIgnoreCase) >= 0;
+                Connect.busy = busyNow;
+
                 #endregion
             }
         }
@@ -281,6 +319,7 @@ namespace SerialComponentLibrary
 
             logQueue.Clear();
             queue.Clear();
+            recentSent.Clear();
             N = 0;
             lastNsent = 0;
             ok = 0;
@@ -289,7 +328,6 @@ namespace SerialComponentLibrary
             printerReady = false;
             lastLine = "";
             firmwareInfo = "";
-
         }
 
 
@@ -367,59 +405,60 @@ namespace SerialComponentLibrary
 
         protected override void SolveInstance(IGH_DataAccess DA)
         {
-            string msg = "";
             int queueSize = 3;
-            List<string> logtemp = new List<string>();
-            //Resend..............................................................
-            //if (Connect.resend.HasValue && !Connect.busy)
-            //{
-            //    Debug.WriteLine("ReadWrite::Resending");
 
-            //    int nResend = Connect.resend.Value;
-            //    string lineN = "N" + nResend.ToString();
-            //    List<string> lineResend = new List<string>();
-            //    int i = Connect.log.Count - 1;
-            //    do
-            //    {
-            //        if (Connect.log[i].Contains("N"))
-            //        {
-            //            lineResend.Add(Connect.log[i]);
-            //        }
-            //        i--;
-            //    } while (!Connect.log[i].Contains(lineN));
+            // Resend handling: Marlin/Repetier emit "Resend: <N>" when a line's
+            // checksum fails. We re-write every line from N forward from our
+            // recentSent ring buffer. If the requested N isn't in the buffer,
+            // we're stuck — surface the error rather than silently drop.
+            if (Connect.resend.HasValue && !Connect.busy)
+            {
+                int nResend = Connect.resend.Value;
+                Debug.WriteLine("ReadWrite::Resending from N=" + nResend);
 
-            //    lineResend.Reverse();
-            //    for (int j = 0; j < lineResend.Count; j++)
-            //    {
-            //        try
-            //        {
-            //            SerialComponentLibrary.Connect.thisPort.WriteLine(lineResend[j]);
-            //            Connect.log.Add(lineResend[j]);
-            //            Connect.resend = null;
-            //        }
-            //        catch
-            //        {
-            //            this.AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Fail to resend");
-            //            break;
-            //        }
-            //    }
+                var toResend = Connect.recentSent
+                    .Where(kv => kv.Key >= nResend)
+                    .Select(kv => kv.Value)
+                    .ToList();
 
-            //}
+                if (toResend.Count == 0)
+                {
+                    this.AddRuntimeMessage(GH_RuntimeMessageLevel.Error,
+                        $"Resend requested for N={nResend} but it's no longer in the buffer (capacity {Connect.RecentSentCapacity}). Reconnect to recover.");
+                    Connect.resend = null;
+                }
+                else
+                {
+                    try
+                    {
+                        foreach (var line in toResend)
+                        {
+                            SerialComponentLibrary.Connect.thisPort.WriteLine(line);
+                            Connect.logQueue.Enqueue("[resend] " + line);
+                        }
+                        Connect.resend = null;
+                    }
+                    catch
+                    {
+                        this.AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Fail to resend");
+                    }
+                }
+            }
 
-            //write from queue...............................................................
+            //write from queue
             if (Connect.busy)
                 this.AddRuntimeMessage(GH_RuntimeMessageLevel.Warning, "Machine is Busy.");
             if (!Connect.busy && !Connect.resend.HasValue && Connect.queue.Count > 0)
             {
                 DA.SetDataList(1, Connect.queue);
-                
-                //queue not empty yet && printer internal queue is less than queuSize i.e ready for more...................
-                if (Connect.ok > Connect.lastNsent - queueSize)  
+
+                //queue not empty && printer's internal queue has room
+                if (Connect.ok > Connect.lastNsent - queueSize)
                 {
                     string package = "";
                     int pSize = Connect.ok + queueSize - Connect.lastNsent;
 
-                    for (int i = 0; i < Connect.queue.Count && i < pSize; i++) // package
+                    for (int i = 0; i < Connect.queue.Count && i < pSize; i++)
                     {
                         string thisLine = Connect.queue.Dequeue();
                         if (!thisLine.Contains("*"))
@@ -428,6 +467,14 @@ namespace SerialComponentLibrary
                         }
                         package += thisLine;
                         package += "\n";
+
+                        // Track this line in the resend buffer keyed by its N.
+                        if (TryExtractLineNumber(thisLine, out int lineN))
+                        {
+                            Connect.recentSent.Enqueue(new KeyValuePair<int, string>(lineN, thisLine));
+                            while (Connect.recentSent.Count > Connect.RecentSentCapacity)
+                                Connect.recentSent.Dequeue();
+                        }
                         Connect.lastNsent++;
                     }
 
@@ -441,8 +488,6 @@ namespace SerialComponentLibrary
                         this.AddRuntimeMessage(GH_RuntimeMessageLevel.Error, "Fail to write to serial");
                     }
                 }
-                //logtemp = Connect.log;
-
             }
 
             //display log and queue........................................
@@ -477,7 +522,14 @@ namespace SerialComponentLibrary
             get { return new Guid("52D22D10-A34C-4865-A9D4-EDF86EACA8DA"); }
         }
 
-        
+        private static readonly Regex LineNumberRegex = new Regex(@"^N(\d+)\s", RegexOptions.Compiled);
+        private static bool TryExtractLineNumber(string line, out int n)
+        {
+            var m = LineNumberRegex.Match(line);
+            if (m.Success && int.TryParse(m.Groups[1].Value, out n)) return true;
+            n = -1;
+            return false;
+        }
     }
 
     

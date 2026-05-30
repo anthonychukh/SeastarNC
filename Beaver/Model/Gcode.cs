@@ -59,37 +59,25 @@ namespace Seastar
             double lastS = -99999;
             double lastE = -99999;
 
-            double scale = 1.0;
+            // Marlin/Repetier G-code is millimeters. We report the Rhino model
+            // unit so the user can sanity-check, but coordinates are emitted
+            // as-is: this code historically computed a scale factor without
+            // ever applying it, which silently mis-scaled non-mm models. We
+            // surface the mismatch as a warning instead of silently scaling
+            // (since some users have already adjusted their workflows).
             Rhino.RhinoDoc doc = Rhino.RhinoDoc.ActiveDoc;
             Rhino.UnitSystem system = doc.ModelUnitSystem;
-
-            #region scale to match machine unit and rhino unit
-            if (system.ToString() == "Meters")
+            string unitName = system.ToString();
+            _msg += $"Rhino unit = {unitName}. ";
+            if (unitName != "Millimeters")
             {
-                scale = 1000;
-                _msg += "Rhino unit = Meters. All points scaled 1000x\n";
+                _msg += "WARNING: gcode is emitted as-is in machine units (mm). "
+                      + "Scale your geometry to mm in Rhino, or convert before path authoring.\n";
             }
-            if (system.ToString() == "Millimeters")
+            else
             {
-                scale = 1;
-                _msg += "Rhino unit = Millimeters.\n";
+                _msg += "\n";
             }
-            if (system.ToString() == "Centimeters")
-            {
-                scale = 10;
-                _msg += "Rhino unit = Centimeters. All points scaled 10x\n";
-            }
-            if (system.ToString() == "Inches")
-            {
-                scale = 25.4;
-                _msg += "Rhino unit = Inches. All points scaled 25.4x\n";
-            }
-            if (system.ToString() == "Feet")
-            {
-                scale = 304.8;
-                _msg += "Rhino unit = Feet. All points scaled 304.8x\n";
-            }
-            #endregion
 
             if (absPos)
                 lines.Add("G90 ; Use absolute position");

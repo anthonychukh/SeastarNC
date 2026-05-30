@@ -398,6 +398,15 @@ namespace Seastar
                     }
                     d++;
                 } while (x > 0 && pathsIn.Count > 0 && !terminate && d < 10000);
+
+                if (d >= 10000 && pathsIn.Count > 0)
+                {
+                    // The 10000-iteration failsafe tripped before the input list
+                    // was empty. Result is partial; flag rather than silently
+                    // truncate. Typical cause: paths with no shared endpoints
+                    // and _tolerance too tight for the geometry.
+                    Debug.WriteLine($"Path.Join: failsafe tripped with {pathsIn.Count} paths unjoined.");
+                }
             }
             Debug.WriteLine("finished joining\n....");
             return pathsOut;
