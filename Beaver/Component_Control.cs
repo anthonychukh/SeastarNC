@@ -372,13 +372,12 @@ namespace SerialComponentLibrary
     {
         public ReadWrite() : base("ReadWrite", "RW", "Manage data flow between Grasshopper and printer\n" +
             "Reads printer log and sends command from queue to printer\n" +
-            "This component update and loop auotmatically", "Seastar", "05 | Connect")
+            "This component updates and loops automatically", "Seastar", "05 | Connect")
         {
         }
 
         protected override void RegisterInputParams(GH_Component.GH_InputParamManager pManager)
         {
-            //pManager.AddBooleanParameter("On", "On", "Turn on Debugger", GH_ParamAccess.item);
         }
 
         protected override void RegisterOutputParams(GH_Component.GH_OutputParamManager pManager)
@@ -390,17 +389,85 @@ namespace SerialComponentLibrary
             pManager.AddTextParameter("Message", "msg", "Message", GH_ParamAccess.item);
         }
 
+        /// <summary>
+        /// Opt-in flag: when true, the component subscribes to Rhino's idle
+        /// event and re-expires itself only when there's actual work to do
+        /// (queue non-empty or new log lines). Default false preserves the
+        /// existing ExpireSolution(true) busy-loop so users with working
+        /// flows aren't disrupted.
+        /// </summary>
+        public bool useIdleDrivenPump = false;
+
+        protected override void AppendAdditionalComponentMenuItems(ToolStripDropDown menu)
+        {
+            base.AppendAdditionalComponentMenuItems(menu);
+            var item = Menu_AppendItem(menu,
+                "Idle-driven pump (experimental)",
+                (s, e) =>
+                {
+                    useIdleDrivenPump = !useIdleDrivenPump;
+                    if (useIdleDrivenPump) SubscribeIdle();
+                    else UnsubscribeIdle();
+                },
+                true,
+                useIdleDrivenPump);
+            item.ToolTipText =
+                "When enabled, this component is driven by Rhino.RhinoApp.Idle " +
+                "instead of repeatedly self-expiring. Reduces solver pressure " +
+                "for live streaming but is opt-in until well-validated against demos.";
+        }
+
         public override void AddedToDocument(GH_Document document)
         {
             base.AddedToDocument(document);
             int count = this.OnPingDocument().ActiveObjects().FindAll(X => X.Name == this.Name).Count;
 
-            if (count > 1) //An registry component already on canvas, do not allow duplicate...
+            if (count > 1) //singleton enforcement
             {
                 Eto.Forms.MessageBox.Show("Connect Component already exists on canvas. Only one component allowed per canvas.", null, Eto.Forms.MessageBoxButtons.OK, Eto.Forms.MessageBoxType.Error);
                 document.RemoveObject(this, false);
                 return;
             }
+            if (useIdleDrivenPump) SubscribeIdle();
+        }
+
+        public override void RemovedFromDocument(GH_Document document)
+        {
+            UnsubscribeIdle();
+            base.RemovedFromDocument(document);
+        }
+
+        // Idle wiring. We only fire ExpireSolution when there's data to push
+        // or pull. RhinoApp.Idle fires many times per second on an idle UI;
+        // checking lightweight static flags before scheduling a solve keeps
+        // overhead negligible.
+        private bool _idleHooked;
+        private int _lastSeenLogCount;
+        private void SubscribeIdle()
+        {
+            if (_idleHooked) return;
+            Rhino.RhinoApp.Idle += OnRhinoIdle;
+            _idleHooked = true;
+        }
+        private void UnsubscribeIdle()
+        {
+            if (!_idleHooked) return;
+            Rhino.RhinoApp.Idle -= OnRhinoIdle;
+            _idleHooked = false;
+        }
+
+        private void OnRhinoIdle(object sender, EventArgs e)
+        {
+            if (!useIdleDrivenPump) return;
+            if (!Connect.thisPort.IsOpen) return;
+
+            bool hasOutbound = Connect.queue.Count > 0 && !Connect.busy && !Connect.resend.HasValue;
+            bool hasInbound = Connect.logQueue.Count != _lastSeenLogCount;
+            if (!hasOutbound && !hasInbound) return;
+
+            _lastSeenLogCount = Connect.logQueue.Count;
+            // ScheduleSolution coalesces multiple Idle fires into a single solve.
+            try { OnPingDocument()?.ScheduleSolution(20, _ => ExpireSolution(false)); } catch { /* re-entrancy */ }
         }
 
         protected override void SolveInstance(IGH_DataAccess DA)
@@ -508,7 +575,12 @@ namespace SerialComponentLibrary
                 DA.SetData(0, "No printer connected");
             }
 
-            this.ExpireSolution(true);
+            // Legacy pump: re-expire so we run again immediately. When the
+            // idle-driven pump is active we leave scheduling to RhinoApp.Idle.
+            if (!useIdleDrivenPump)
+            {
+                this.ExpireSolution(true);
+            }
         }
 
         private void UpdateSetData(GH_Document gh)
