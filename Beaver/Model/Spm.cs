@@ -9,7 +9,7 @@ namespace Seastar
     /// <summary>
     /// SPM axes to be added to RotationalAxes Class
     /// </summary>
-    public class SPM
+    public class SPM : IRotationAxes
     {
         //SPM config, assume η is equally divided
         readonly public double alpha1; //radian
@@ -425,6 +425,22 @@ namespace Seastar
         /// </summary>
         /// <param name="_res">resolution along each axis</param>
         /// <param name="_intervalMax">max value of angle interval to check</param>
+        #region IRotationAxes
+        bool IRotationAxes.TryResolve(Plane target, out double a, out double b, out double c)
+        {
+            bool ok = UpdateConfig(target, true);
+            a = angleA;
+            b = angleB;
+            c = angleC;
+            return ok;
+        }
+
+        bool IRotationAxes.IsInWorkspace(Plane target) => TestInputAngle(target);
+
+        Plane IRotationAxes.HomePlane => homePlane;
+        Plane IRotationAxes.MountPlane => mountPlane;
+        #endregion
+
         public List<Point3d> WorkSpace(int _res, double _intervalMax)
         {
             int res = _res;

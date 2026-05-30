@@ -7,7 +7,7 @@ namespace Seastar
     /// <summary>
     /// Spherical axes to be added to RotationalAxes Class
     /// </summary>
-    public class SphericalAxes
+    public class SphericalAxes : IRotationAxes
     {
         public readonly Interval aRange;
         public readonly Interval bRange;
@@ -137,6 +137,37 @@ namespace Seastar
                 this.targetPlane = RotationAxes.RotateZXZ(this.homePlane, _a, _b, _c);
             }
         }
+
+        #region IRotationAxes
+        bool IRotationAxes.TryResolve(Plane target, out double a, out double b, out double c)
+        {
+            UpdateConfig(target);
+            a = angleA;
+            b = angleB;
+            c = angleC;
+            return !double.IsNaN(a);
+        }
+
+        bool IRotationAxes.IsInWorkspace(Plane target)
+        {
+            // Euler decomposition is defined everywhere except at gimbal lock,
+            // which GetPlaneRotation already handles. Treat NaN result as out.
+            var saved = targetPlane;
+            try
+            {
+                targetPlane = target;
+                if (!GetPlaneRotation(out double a, out double b, out double c)) return false;
+                return !(double.IsNaN(a) || double.IsNaN(b) || double.IsNaN(c));
+            }
+            finally
+            {
+                targetPlane = saved;
+            }
+        }
+
+        Plane IRotationAxes.HomePlane => homePlane;
+        Plane IRotationAxes.MountPlane => mountPlane;
+        #endregion
 
         public bool GetPlaneRotation(out double _a, out double _b, out double _c)
         {

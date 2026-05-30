@@ -33,6 +33,10 @@
     self-contained and only need RhinoCommon.
   -->
   <ItemGroup>
+    <Compile Include="..\Beaver\Model\IRotationAxes.cs" Link="Imported\IRotationAxes.cs" />
+    <Compile Include="..\Beaver\Model\IFirmwareProtocol.cs" Link="Imported\IFirmwareProtocol.cs" />
+    <Compile Include="..\Beaver\Model\IMachineConfigSource.cs" Link="Imported\IMachineConfigSource.cs" />
+    <Compile Include="..\Beaver\Model\MarlinRepetierProtocol.cs" Link="Imported\MarlinRepetierProtocol.cs" />
     <Compile Include="..\Beaver\Model\Spm.cs" Link="Imported\Spm.cs" />
     <Compile Include="..\Beaver\Model\SphericalAxes.cs" Link="Imported\SphericalAxes.cs" />
     <Compile Include="..\Beaver\Model\RotationAxes.cs" Link="Imported\RotationAxes.cs" />
