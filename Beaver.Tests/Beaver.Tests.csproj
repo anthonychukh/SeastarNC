@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Seastar.Tests</RootNamespace>
+    <AssemblyName>Seastar.Tests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.*">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RhinoCommon" Version="8.*" />
+    <PackageReference Include="Grasshopper" Version="8.*" />
+  </ItemGroup>
+
+  <!--
+    We pull the Model and Util sources directly rather than ProjectReference
+    the Beaver .gha because: (a) Beaver depends on Eto/OpenCv/DryWetMidi for
+    its GH components and those native runtime resolutions break the testhost
+    on net7.0-windows, and (b) the math classes we want to cover are
+    self-contained and only need RhinoCommon.
+  -->
+  <ItemGroup>
+    <Compile Include="..\Beaver\Model\Spm.cs" Link="Imported\Spm.cs" />
+    <Compile Include="..\Beaver\Model\SphericalAxes.cs" Link="Imported\SphericalAxes.cs" />
+    <Compile Include="..\Beaver\Model\RotationAxes.cs" Link="Imported\RotationAxes.cs" />
+    <Compile Include="..\Beaver\Model\Block.cs" Link="Imported\Block.cs" />
+    <Compile Include="..\Beaver\Model\Path.cs" Link="Imported\Path.cs" />
+    <Compile Include="..\Beaver\Model\Tool.cs" Link="Imported\Tool.cs" />
+    <Compile Include="..\Beaver\Model\ToolType.cs" Link="Imported\ToolType.cs" />
+    <Compile Include="..\Beaver\Model\Machine.cs" Link="Imported\Machine.cs" />
+    <Compile Include="..\Beaver\Model\Config.cs" Link="Imported\Config.cs" />
+    <Compile Include="..\Beaver\Model\Command.cs" Link="Imported\Command.cs" />
+    <Compile Include="..\Beaver\Model\Gcode.cs" Link="Imported\Gcode.cs" />
+    <Compile Include="..\Beaver\Util\Extension.cs" Link="Imported\Extension.cs" />
+  </ItemGroup>
+
+</Project>
